@@ -97,8 +97,8 @@ ESACP is one of three institutional buckets governing ERP-maintenance work for t
 | `BaRe` | 1 (associate) | `martinhbramwell/BaRe` own tracker |
 | `ce_sri` | 3 | `martinhbramwell/ce_sri` own tracker |
 | `ce_sri_svc` | 3 | `martinhbramwell/ce_sri_svc` own tracker |
-| `returnable` | 2 | LogiSoluKnowBase (slated for Plan B Phase 8 elimination) |
-| `route_planner` | 2 | LogiSoluKnowBase (slated for Plan B Phase 7 elimination) |
+| `returnable` | 2 | LogiSoluKnowBase (functionality to be replaced by a new module — QR-ID; Plan B Phase 8) |
+| `route_planner` | 2 | LogiSoluKnowBase (app packaging to be retired; functionality kept, ported to DB-resident DocTypes — Plan B Phase 7) |
 
 ### Four migration operations (Phase 1)
 
