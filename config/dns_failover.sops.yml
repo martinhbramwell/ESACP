@@ -1,0 +1,25 @@
+#ENC[AES256_GCM,data:8UXxwygOG+hiryOF9LpWnDfcRwNRplnreEDF5NGdnWl8FYA7jTO4XdP6HT1VSF5czyMqi5R7e9nFO7fOrCnTf+ZZmjzQ1b0OA4gdhOSze5f6Ktjnb0eGpA==,iv:eZMGC8f3fj28Rnx5rofDDcMlvCk6MBNSZVBSPBfl7Jk=,tag:bR2/djxHGCyuYOa4pOp2+Q==,type:comment]
+cloudflare_token: ENC[AES256_GCM,data:MxAgnpYR3rfVoBr2sClEQdgcrGjCfwYvLlqMiMJ1G/+TSjioyKNClzXB1/9ydc3Sy6mQemg=,iv:24f83qoboDTAKORwelecsFA8hpdDI/ruqLjNVt2E0uE=,tag:cdrVdKQmUYKdSRoAv9JxnQ==,type:str]
+zone: ENC[AES256_GCM,data:k2dQOK1W4BgS2HkxJFUpu02l,iv:OWnNVF3fF5HYZmlfi4i22pZIs3L6PgeDJt7fVAQT52g=,tag:pHEDG5AKR/V6B1WwfOrj5w==,type:str]
+record: ENC[AES256_GCM,data:WA1qKdIZbSf4K5kt6868lxIdSfODHw==,iv:NUt7Tbd4mvv8BxTscPEjoEv3gzl/5M8vc0UE4pqOLoM=,tag:BxCRR+MX/t9fW9x1ERfgnw==,type:str]
+ttl: ENC[AES256_GCM,data:bhU=,iv:4VpU6cGHkHIe/vDLOQPIldOtohn0M11yxpyobQzCJHU=,tag:zk7TtNVsJlZAXuCytuplVA==,type:int]
+targets:
+    - name: ENC[AES256_GCM,data:GhF/+FA=,iv:xe3Eb8N9Q+XngWqXVH0F8yGzQhla4f8YsqjaPcS6tQg=,tag:0sIadAQhIZoTfyey/Ozp9g==,type:str]
+      ssh_alias: ENC[AES256_GCM,data:EqSog00=,iv:jgSj9DQKU1Kw2ev4hdqJ1UEXhKMtTngFfwEjBwgyres=,tag:2jkFoyDULO8SGwQanBx0iA==,type:str]
+    - name: ENC[AES256_GCM,data:+oXsNw==,iv:teJh70W+dIW6iaFzJtc5OeHW7nrGwTl4MqJEaFuFjlA=,tag:EprpYdop7LpUcgovCqYsBg==,type:str]
+      ssh_alias: ENC[AES256_GCM,data:ov+XLg==,iv:79jp/xRGT4kq7lrAQFZOLbnOQKSMJ9jdl+06+mG0c0g=,tag:+c7N7jmAAJtWKS7ALm4Zvg==,type:str]
+sops:
+    age:
+        - recipient: age185wy6suru3x53leqjf866zsz02vece8cnsy6g92tz7ae0ykw45dsjp2sl8
+          enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBtZGRFOE9JK0FHT3Z1cU9D
+            WDBCOHpSNUxncnFTVjJoVTl2OXcxMHRtQUIwCkg3MmVocnJFOW4rVHZLZEROSUY4
+            UGtveTcyUlp0L2dpMlNJVDlvcW5kZEUKLS0tIEtiTkFuZ0VDeEVpdzZ1V2NDQzBJ
+            WG5BSFZTUkY5eVB5NUlkTU00a3ZmaWsKSvmowm7n+BNeqqMgsA3eYSFoW+P9zmBi
+            gfkzXfP9IEAdHo6oY6LekNETmmF6FzvU0K+DZAl+f7rzIUgTnQR75g==
+            -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-12-06T17:31:22Z"
+    mac: ENC[AES256_GCM,data:n3V3DUfREKxu703apwo9AQNZy6bMyk1ImzD36M1eUaN+9OsCZY+N1MBEoHPSVem6Kckj9vT49gPdZRbYPMmgK38Uubo07d0BDXvVm86Aoooqwh/rhd084Z7vhuzsWjV8kEt8vytVTt0kduCUzT++bhMWw4AxHbr8wxwYoWn62fk=,iv:9F2CncdtCikWYBgPgBwdNMDacPRfHLaFwIjbCVdkePE=,tag:gTBWZSFRPkTv51io58b2cw==,type:str]
+    unencrypted_suffix: _unencrypted
+    version: 3.12.1
