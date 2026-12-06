@@ -179,6 +179,25 @@ groups:
       ansible_groups:
         - controller
 
+  # ── External VPS (tenant servers, managed by hand over SSH) ──────────────
+  # ansible_managed: false → excluded from the generated Ansible inventory.
+  # No wg_ip: not a WireGuard peer. Public repo: address and SSH port are
+  # deliberately NOT recorded here — ssh_alias names the controller's
+  # ~/.ssh/config entry, which holds HostName, Port and the IdentitiesOnly key.
+  vps:
+    erp2:
+      hostname: erp2
+      display_name: "ERP2 (Netcup)"
+      nickname: erp2
+      ssh_alias: erp2
+      ansible_managed: false
+      backend: vps
+      provider: netcup
+      os: "ubuntu22.04"
+      # Reinstalled 2026-12-06; key-only SSH, ufw, fail2ban.
+      ansible_groups:
+        - vps
+
   # ── Mobile / roaming peers (manually configured WireGuard) ────────────────
   # ansible_managed: false → excluded from the generated Ansible inventory;
   # the hub learns these peers via `wg_external_peers` in group_vars/all.yml.
