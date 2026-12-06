@@ -113,6 +113,8 @@ def wireguard_peer_summary(data: dict) -> None:
         if not hosts:
             continue
         for logical_name, attrs in hosts.items():
+            if not attrs.get("wg_ip"):
+                continue  # not a mesh peer (e.g. external VPS) — ESACP#747
             managed = "ansible" if attrs.get("ansible_managed") else "manual "
             print(f"  {attrs['wg_role']:5s}  {attrs['wg_ip']:14s}  {attrs['hostname']:20s}  [{managed}]")
     print()
