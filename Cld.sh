@@ -16,7 +16,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-if [[ -f .needs-cf-mcp ]]; then
+# Refresh when this controller uses the Cloudflare MCP (a token cache exists)
+# or the one-shot #425 sentinel asks for it. Controllers without Cloudflare
+# MCP skip it (#425). Only the read-only default cache (~/.mcp-auth) is ever
+# refreshed — the elevated ~/.mcp-auth-admin is left to expire (#750).
+if [[ -f .needs-cf-mcp ]] || compgen -G "$HOME/.mcp-auth/mcp-remote-*/*_tokens.json" >/dev/null; then
   cf-mcp-refresh && rm -f .needs-cf-mcp
 fi
 

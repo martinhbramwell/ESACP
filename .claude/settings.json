@@ -5,6 +5,9 @@
       "Edit(internal_docs/SessionLogs/**)",
       "Write(internal_docs/SessionLogs/**)",
       "Edit(.claude/hooks/session_close_audit.sh)"
+    ],
+    "ask": [
+      "mcp__cloudflare-admin"
     ]
   },
   "hooks": {
