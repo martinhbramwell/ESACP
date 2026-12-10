@@ -9,6 +9,11 @@
 # ansible_managed: true  → host is provisioned by Ansible
 # ansible_managed: false → host appears as WireGuard peer only (manually configured)
 
+# hypervisor_paused: true → the hypervisor and its VMs are out of use (operator,
+#   2026-12-10). sync_check skips its hypervisor-dependent sections and says so.
+#   Delete the line to re-enable them (ESACP#766).
+hypervisor_paused: true
+
 wireguard_subnet: "10.10.0.0/24"
 wireguard_port: 51820
 

@@ -18,6 +18,7 @@ Outputs variables consumed by platforms/kvm/config.sh:
     ESACP_VM_WG_IP_<KEY>      — per-VM WireGuard IP (KEY uppercased)
     ESACP_VM_NAME_<KEY>       — per-VM libvirt domain name (KEY uppercased)
     ESACP_DOMAIN_<ZONE>       — domain for each zone (ZONE uppercased)
+    ESACP_HYPERVISOR_PAUSED   — "1" when top-level hypervisor_paused is true, else "" (#766)
 
 Optional field lookup mode:
     platforms/kvm/parse_hosts_map.py hosts_map.yml --field vm_name --role hub
@@ -95,6 +96,7 @@ def main() -> None:
     print(f'ESACP_HYPERVISOR="{hypervisor}"')
     print(f'ESACP_KVM_VMS="{" ".join(all_vms)}"')
     print(f'ESACP_KVM_TARGETS="{" ".join(targets)}"')
+    print(f'ESACP_HYPERVISOR_PAUSED="{"1" if hosts_map.get("hypervisor_paused") else ""}"')
 
     # Zone → domain mapping
     zone_domains = hosts_map.get("zone_domains", {})
