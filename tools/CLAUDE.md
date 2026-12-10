@@ -317,9 +317,14 @@ creates-host: dev15_01
 -->
 ```
 
-- `base:` — the branch the next session builds on. Must exist AND be current
-  with origin/main (reuses `branch_currency.behind_count`, #673 — one source of
-  truth). A stale base ⇒ FAIL.
+- `base:` — the branch the next session builds on. Checked **in the agenda's own
+  repo** (an LSKB agenda names an LSKB branch; plan_lint runs from anywhere, #761).
+  Must exist and lack no code commit from origin/main (reuses
+  `branch_currency.behind_count`, #673). For an `umbrella/*` base, commits that only
+  touch `internal_docs/SessionLogs/` don't count: agendas merge to main by their own
+  docs PR, so an umbrella always lags by them. Logic: `tools/plan_base.py`. A failure
+  names the fix ("merge main into it" / "rebase it onto main"): it is a prompt to
+  sync, not a stop.
 - `creates-host:` — a host the plan will register. Must NOT already be in
   `hosts_map.yml` ⇒ FAIL if present (someone already did it).
 - No block ⇒ soft pass (legacy agendas). Exit 1 if any declared assertion fails.
