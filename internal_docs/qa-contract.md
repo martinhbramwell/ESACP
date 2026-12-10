@@ -23,11 +23,15 @@ The parent must obtain a verdict before any of these operations are executed. Ve
 
 | # | Operation | Scope | Reject behaviour |
 |---|---|---|---|
-| 1 | `git commit` (any branch) | **Advisory** | Parent revises; if parent genuinely disagrees after attempting revision, parent documents the override in its response and proceeds. |
-| 2 | `git merge` or `gh pr merge` to `main` or any `umbrella/*` branch | **Hard-block by default; advisory when the §2.2 carve-out conditions all hold** | Parent stops; surface verdict to operator; operator decides override. |
-| 3 | `git push` to remote | **Hard-block** | Parent stops; surface verdict to operator; operator decides override. |
-| 4 | Destructive ops: `rm -rf`, `git reset --hard`, `git branch -D`, `gh pr close --delete-branch` | **Hard-block** | Parent stops; surface verdict to operator; operator decides override. |
-| 5 | `gh issue close` (institutional-memory mutation) | **Hard-block** | Parent stops; surface verdict to operator; operator decides override. |
+**v3 (#763, 2026-12-10):** QA is an independent second reading where a confident mistake would be expensive, not a permission step. Triggers 1 and 3 are retired; trigger 2 covers only `main` and umbrella certification; trigger 5 covers only unverified "fixed" closes.
+
+| # | Operation | Scope | Reject behaviour |
+|---|---|---|---|
+| 1 | *(retired in v3: commits need no verdict)* | — | — |
+| 2 | Merge into `main` (`git merge` / `gh pr merge`), or an umbrella certification merge into `main` | **Hard-block** | Parent stops; surface verdict to operator; operator decides override. |
+| 3 | *(retired in v3: pushes need no verdict; force-push to a shared branch falls under 4)* | — | — |
+| 4 | Destructive ops on anything not disposable: `rm -rf` outside scratch, `git reset --hard` / `git branch -D` on unmerged work, force-push to a shared branch, destructive commands on a non-disposable host | **Hard-block** | Parent stops; surface verdict to operator; operator decides override. |
+| 5 | `gh issue close` claiming a defect is fixed when the fix was not verified this session | **Hard-block** | Parent stops; surface verdict to operator; operator decides override. |
 
 ### 2.1 Combined T1+T3 invocation (codified de facto practice)
 
@@ -57,8 +61,11 @@ When all three hold, the parent confirms the conditions explicitly in its T2 inv
 
 **Carve-out rationale**: Sessions 5.5–36 catch-rate data (109 verdicts) shows T2 combined `approve-with-conditions` + `reject` rate is 17%, and inspection of those rows shows most T2 catches verify what T1+T3 already caught on the same commits. Full rollup in [#380](https://github.com/martinhbramwell/ESACP/issues/380). The carve-out preserves the catch surface for merges that bypassed prior QA (manual cherry-picks, multi-source merges, rebased branches) while eliminating duplicate verdicts on already-QA'd content.
 
-**Not in scope for v1** (parent does not need a verdict, but may invoke voluntarily for sanity-check):
+**Not in scope** (parent does not need a verdict, but may invoke voluntarily for sanity-check):
 
+- Commits and pushes to feature or `umbrella/*` branches (v3)
+- Docs-only syncs between branches, e.g. merging `main` into an umbrella (v3)
+- Closing an issue as moot, duplicate or superseded, with its evidence cited in the closing comment (v3)
 - Merge to a feature branch (sub-branch of `umbrella/*`, or non-main feature branches generally)
 - Branch creation
 - Tag creation
@@ -217,4 +224,5 @@ back into `deflection_lint.py` — judgment grows the mechanical layer.
 | 2026-05-12 | v2 — risk-tiered triggers calibrated on Sessions 5.5–36 data (109 verdicts): T2 advisory carve-out when prior T1+T3 approve already covers the commits; T1+T3 combined invocation codified; rolling-window recalibration audit at every 25th ESACP session | [#380](https://github.com/martinhbramwell/ESACP/issues/380) |
 | 2026-05-12 | v2.1 — §2.1 condition 2 broadened to recognise repo-specific direct-to-main conventions (e.g., ESACP doc-only session-close commits per S30–S36 precedent), so the §2.1 carve-out covers the very lane that motivated it. v2 wording was under-inclusive and caught by the v1 QA agent on the Session 37 session-close commit. | [#382](https://github.com/martinhbramwell/ESACP/issues/382) |
 | 2026-06-08 | v2.2 — §9.5 branch-base currency check: agent runs `tools/branch_currency.py` and hard-blocks a merge on a base behind origin/main (esp. `umbrella/*`). Action-time teeth for the rebase-cadence rule; pairs with `sync_check.sh` §19. | [#673](https://github.com/martinhbramwell/ESACP/issues/673) |
+| 2026-12-10 | v3 — operator-approved narrowing: QA only before a merge into main / umbrella certification, destructive ops on non-disposable state, and unverified "fixed" issue closes. Commits, pushes, docs-only syncs and evidenced moot closes need no verdict. §2.1/§2.2 carve-outs are moot for retired triggers. | [#763](https://github.com/martinhbramwell/ESACP/issues/763) |
 | 2026-06-08 | v2.3 — §9.6 anti-deflection check: agent flags agentless/passive-causal framing of sole-actor state + unevidenced state-claims in commit message / PR body / deliberation, using `tools/deflection_lint.py` as a seed pre-filter. Independent guardrail on the parent's self-reporting register. | [#675](https://github.com/martinhbramwell/ESACP/issues/675) |
