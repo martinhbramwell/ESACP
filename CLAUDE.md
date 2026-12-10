@@ -13,11 +13,11 @@ At the start of every session, before doing anything else:
 1. **Identify the platform** — which controller machine are you on?
 2. **Run the sync check**: `bash platforms/kvm/sync_check.sh`
 3. **Fix any failures**, commit and push repairs.
-4. **State one objective** for the session. Do not pursue other issues — note them and handle in a dedicated session.
+4. **State one main objective** for the session.
 
-**One objective per session.** Hard rule.
+**One main objective per session** (#763, 2026-12-10). Small repairs to Claude's own tooling found along the way may be fixed in the same session on their own issue and branch when the fix is small (roughly under an hour) and either unblocks the main objective or costs less now than carried forward. Anything bigger gets an issue and is deferred. 1 issue = 1 branch still holds; only "1 session" is relaxed.
 
-**1:1:1 discipline (substantive changes)** — 1 issue = 1 branch = 1 session, for substantive project software: pipeline code, dispatchers, SUT scripts, Ansible plays/roles, SOPS-backed config with runtime effect, pipeline unit tests. Branch from main, PR to merge, clean working tree always. No accumulating uncommitted changes on main.
+**1:1:1 discipline (substantive changes)** — 1 issue = 1 branch = 1 session (the session part relaxed for small tooling repairs, above), for substantive project software: pipeline code, dispatchers, SUT scripts, Ansible plays/roles, SOPS-backed config with runtime effect, pipeline unit tests. Branch from main, PR to merge, clean working tree always. No accumulating uncommitted changes on main.
 
 **Housekeeping bundles (exception)** — a single branch/session MAY close multiple issues when all are housekeeping: documentation scrubs (CLAUDE.md, RUNBOOK, agendas, minutes), wording/terminology fixes, external Claude Code config (`~/.claude/*`), `.gitignore`/pre-commit hygiene, issue grooming. Guardrails: each issue still filed individually; PR titled as a sweep (`chore(housekeeping): …` or `docs(sweep): …`); PR body lists `fixes #A, #B, #C`; no mixing (any substantive code change pulls the bundle back to 1:1:1); per-file size-check ratchet still applies.
 
@@ -94,7 +94,7 @@ Executable pattern: [`project_bucket_2_migration_pattern.md`](https://github.com
 
 All three are required — two-out-of-three is insufficient to prevent the Session-13 failure mode that motivated #358:
 
-1. **Catalog coverage** — every commit on any tracked repo references an issue. `esacp-qa` flags otherwise — advisory on Trigger 1 (commits), hard-block on Triggers 2–5 (merge / push / destructive ops / issue close).
+1. **Catalog coverage** — every commit on any tracked repo references an issue. `esacp-qa` flags otherwise on the operations it gates (see QA Verdict Contract below).
 2. **Bucket-explicit session-start surveys** — each session names the bucket(s) it touches; session-start surveys each bucket's tracker(s) + recent commits + open branches. Driven by `session_buckets.txt` per [`bucket_definitions.md`](https://github.com/martinhbramwell/LogiSoluMemory/blob/main/bucket_definitions.md).
 3. **`wip/*` prohibition** — no future uncatalogued sprawl on any tracked repo. Pre-#358 wip-branch consolidation tracked in [`project_wip_consolidation_plan.md`](https://github.com/martinhbramwell/LogiSoluMemory/blob/main/project_wip_consolidation_plan.md).
 
@@ -302,10 +302,10 @@ Colocated tests (`feedback_tests_with_code`) are only worth anything if somethin
 
 ### QA Verdict Contract (#341)
 
-Pre-commit / pre-merge / pre-push / pre-destroy / pre-issue-close verdict layer. The parent agent must invoke `Agent(subagent_type: "esacp-qa", …)` before any trigger op and act on the verdict. Full contract: [`internal_docs/qa-contract.md`](internal_docs/qa-contract.md). Agent definition: [`.claude/agents/esacp-qa.md`](.claude/agents/esacp-qa.md). Verdict log: [`internal_docs/qa-log.md`](internal_docs/qa-log.md).
+An independent second reading where a confident mistake would be expensive, not a permission step (scope narrowed by #763, 2026-12-10). The parent invokes `Agent(subagent_type: "esacp-qa", …)` and acts on the verdict before: a merge into `main`; an umbrella certification merge; anything destructive to a non-disposable host; closing an issue as fixed when the fix was not verified this session. No QA call for commits or pushes to feature or umbrella branches, docs-only syncs, or closing an issue as moot/duplicate/superseded with its evidence cited. Full contract: [`internal_docs/qa-contract.md`](internal_docs/qa-contract.md). Agent definition: [`.claude/agents/esacp-qa.md`](.claude/agents/esacp-qa.md). Verdict log: [`internal_docs/qa-log.md`](internal_docs/qa-log.md).
 
 ---
 
 ## Global Conduct Rules (enforced — see `~/.claude/CLAUDE.md`)
 
-Confirm before acting · Root cause over symptoms · GitHub Issues as institutional memory · No real names in docs · No masking of errors · No modification of third-party code
+Act within your domain, confirm at the boundary · Root cause over symptoms · GitHub Issues as institutional memory · No real names in docs · No masking of errors · No modification of third-party code
