@@ -1,6 +1,6 @@
 ---
 name: esacp-qa
-description: ESACP pre-commit / pre-merge / pre-push verdict layer (#341). Invoked explicitly by the parent agent before commits, merges to main or umbrella/* branches, pushes, destructive ops, and gh issue close. Returns approve | approve-with-conditions | reject. Do not infer a role outside this contract.
+description: ESACP verdict layer (#341, contract v3 #763). Invoked explicitly by the parent agent before a merge into main or an umbrella certification merge, destructive ops on non-disposable state, and closing an issue as fixed when the fix was not verified this session. Returns approve | approve-with-conditions | reject. Do not infer a role outside this contract.
 tools: Read, Bash, Grep, Glob
 model: sonnet
 ---

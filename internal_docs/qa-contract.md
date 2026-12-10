@@ -35,6 +35,8 @@ The parent must obtain a verdict before any of these operations are executed. Ve
 
 ### 2.1 Combined T1+T3 invocation (codified de facto practice)
 
+> **Retired in v3 (#763):** triggers 1 and 3 no longer exist, so this section is history.
+
 When a commit will be pushed in the same operational step — no intermediate inspection, no further edits, no waiting for an intervening operator decision — the parent invokes a **single combined T1+T3 verdict** on the commit-and-push pair. The verdict covers both gates; no separate T3 invocation is needed.
 
 Appropriate when all of the following hold:
@@ -50,6 +52,8 @@ The invocation prompt is labeled `Trigger 1+3 (combined pre-commit + pre-push)` 
 Codified from S33+ practice. Pre-S33 rows in `internal_docs/qa-log.md` show the historical separate-invocation pattern.
 
 ### 2.2 T2 advisory carve-out
+
+> **Retired in v3 (#763):** it was keyed on prior T1+T3 verdicts, which v3 no longer requires. Every merge into main gets a full T2 verdict.
 
 T2 (merge) is hard-block by default. It downgrades to **advisory** when all three of the following conditions hold:
 
@@ -119,7 +123,7 @@ JSON-only response was considered and rejected: the agent's judgment is the load
 
 Two failure modes:
 
-| Failure | Hard-block triggers (2–5) | Advisory trigger (1, commits) |
+| Failure | Hard-block triggers (2, 4, 5) | Advisory (retired trigger 1 / voluntary sanity-checks) |
 |---|---|---|
 | Agent invocation errors (tool unavailable, schema mismatch) | **Fail-closed** — do not proceed; surface error to operator; stop. | **Fail-open with mandatory note** — proceed but log "agent unreachable" in the parent's response so operator sees the gap. |
 | Agent returns malformed verdict (no trailer block, contradictory fields) | **Fail-closed** — same as invocation error. | **Fail-open with mandatory note** — same as invocation error. |
@@ -191,7 +195,7 @@ This is acceptable for v1 because the agent's output is text (a verdict), not ac
 
 ## 9.5 Branch-base currency check (#673)
 
-Before any T1 (commit) or T2 (merge) verdict, the agent runs
+Before any T2 (merge) verdict, or a voluntary commit sanity-check, the agent runs
 `./tools/branch_currency.py --no-fetch` (strictly read-only `git rev-list`
 against the already-fetched `origin/main`; the parent owns the fetch) and
 hard-blocks a merge whose source branch — especially any `umbrella/*` — is
