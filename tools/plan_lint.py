@@ -8,18 +8,20 @@ true-now but is only true-when-written; this makes that difference mechanical.
 
 The agenda declares a `<!-- plan-check ... -->` block (format + rationale in
 tools/CLAUDE.md) with:
-  base:         a branch the session builds on — must exist + be current (#673).
+  base:         a branch the session builds on — must exist + be current (#673); checked
+                in the agenda's own repo (tools/plan_base.py, #761).
   creates-host: a host it will register — must NOT already be in hosts_map.yml.
 No block => soft pass (legacy agendas). Exit 1 if any declared assertion fails.
 """
 
+import os
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.branch_currency import behind_count, _git  # noqa: E402
+from tools.plan_base import check_base, repo_root  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 LOGS = REPO / "internal_docs" / "SessionLogs"
@@ -47,18 +49,6 @@ def check_creates_host(host, hosts_map_text):
     return ("ok", f"creates-host '{host}' not yet present — safe to create")
 
 
-def check_base(branch):
-    """(level, msg) — base branch must exist and be current with origin/main."""
-    if _git("rev-parse", "--verify", "--quiet", branch).returncode != 0:
-        return ("fail", f"base '{branch}' does not exist")
-    behind = behind_count(branch)
-    if behind is None:
-        return ("warn", f"base '{branch}': currency unknown — rev-list failed")
-    if behind > 0:
-        return ("fail", f"base '{branch}' is {behind} commit(s) behind origin/main — stale plan")
-    return ("ok", f"base '{branch}' current with origin/main")
-
-
 def evaluate(text, hosts_map_text):
     """Run every declared check. Returns (rows, has_block)."""
     block = parse_block(text)
@@ -74,7 +64,12 @@ def _latest_agenda():
 
 
 def main():
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else _latest_agenda()
+    path = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else _latest_agenda()
+    root = repo_root(path)
+    if root is None:
+        print(f"  ❌ {path} is not in a git repo — cannot check its base")
+        return 1
+    os.chdir(root)   # branch checks run in the agenda's repo (#761)
     rows, has_block = evaluate(path.read_text(), HOSTS_MAP.read_text())
     if not has_block:
         print(f"  plan-lint: {path.name} — no plan-check block (legacy/soft-pass)")
