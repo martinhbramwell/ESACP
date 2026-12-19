@@ -36,9 +36,10 @@ SRC="${SRC%%/*}"             # "192.168.1.81"
 # NM fires "up" twice, the first time without IP env: skip it
 [ -z "$SRC" ] && exit 0
 
-ip route flush table "$TABLE"
-ip route add "$SUBNET" dev "$IFACE" src "$SRC" table "$TABLE"
-ip route add default via "$GATEWAY" dev "$IFACE" table "$TABLE"
+# replace, not flush+add: flushing a table that does not exist yet (first run
+# after boot) is an error; replace overwrites a changed src in place
+ip route replace "$SUBNET" dev "$IFACE" src "$SRC" table "$TABLE"
+ip route replace default via "$GATEWAY" dev "$IFACE" table "$TABLE"
 
 if [ "$IFACE" != br0 ]; then
     ip rule show | grep -q "from $SRC lookup $TABLE" || ip rule add from "$SRC" table "$TABLE"
