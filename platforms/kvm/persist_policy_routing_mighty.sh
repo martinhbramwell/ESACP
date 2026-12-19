@@ -11,7 +11,8 @@
 #   packets would be dropped. No failover, on purpose: falling back to the
 #   main table would bring back that MTU fault.
 #   Table 210 also holds the guest subnet on virbr0, so replies from host
-#   services (libvirt's dnsmasq) to the guest stay on the bridge.
+#   services (libvirt's dnsmasq) to the guest stay on the bridge. It is added on
+#   br0 "up" and on virbr0 "up", whichever comes second at boot.
 #
 # NM provides: $1=interface, $2=action, $IP4_ADDRESS_0="addr/prefix gateway"
 
@@ -24,7 +25,13 @@ SUBNET="192.168.1.0/24"
 GUEST_SUBNET="192.168.122.0/24"
 GUEST_TABLE=210
 
+guest_local() {  # replies from host services (dnsmasq) to the guest stay on the bridge
+    ip route replace "$GUEST_SUBNET" dev virbr0 src 192.168.122.1 table "$GUEST_TABLE"
+    logger -t policy-routing "guest-local $GUEST_SUBNET -> virbr0 (table $GUEST_TABLE)"
+}
+
 case "$IFACE" in
+    virbr0)  guest_local; exit 0 ;;   # libvirt (re)created the bridge, before or after br0
     wlp89s0) TABLE="wifi" ;;
     enp88s0) TABLE="eth0rt" ;;
     br0)     TABLE="$GUEST_TABLE" ;;
@@ -52,10 +59,6 @@ ip rule del from "$GUEST_SUBNET" table eth0rt priority 100 2>/dev/null
 ip route del "$GUEST_SUBNET" table eth0rt 2>/dev/null
 ip rule show | grep -q "from $GUEST_SUBNET lookup $GUEST_TABLE" \
     || ip rule add from "$GUEST_SUBNET" table "$GUEST_TABLE" priority 100
-if ip link show virbr0 >/dev/null 2>&1; then
-    ip route replace "$GUEST_SUBNET" dev virbr0 src 192.168.122.1 table "$GUEST_TABLE"
-else
-    # libvirt not up yet at boot: re-run with `nmcli device reapply br0`
-    logger -t policy-routing "virbr0 absent; guest-local route NOT added to table $GUEST_TABLE"
-fi
+# at boot virbr0 may come up later: its own "up" event adds the route then
+if ip link show virbr0 >/dev/null 2>&1; then guest_local; fi
 logger -t policy-routing "guest $GUEST_SUBNET -> br0 via table $GUEST_TABLE (VPN bypass)"
