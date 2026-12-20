@@ -28,6 +28,8 @@
 #  16.  Cytoscape prototype API (localhost:8088)
 #  17.  Claude in Chrome — ERPNext site view
 #  18.  Colocated test suite (#663 — tools/run_tests.py)
+#  19.  Branch-base currency   20. Plan-substrate currency
+#  21.  Memory index load limits (#772 — tools/memory_index_lint.py)
 #
 # Sections 5–12 live in sync_check_hypervisor.sh and 16–17 in sync_check_lab_ui.sh;
 # both are skipped (and reported) while hosts_map.yml sets hypervisor_paused (#766).
@@ -317,6 +319,21 @@ else
     warn "Plan-substrate drift — the agenda's declared base/host no longer matches live state"
     fix "Re-ground the plan against live git + hosts_map before accepting the objective"
 fi
+
+# ── 21. Memory index load limits (#772) ───────────────────────────────────────
+hdr "21. Memory index load limits"
+
+# The loader keeps only the first 200 lines / ~24.4 KB of MEMORY.md and drops the
+# rest silently (#771, and the 2026-12-06 byte trim). Fail = entries are being lost.
+MEM_OUT="$(cd "${PROJ_ROOT}" && ./tools/memory_index_lint.py 2>&1)"; MEM_RC=$?
+printf '%s\n' "${MEM_OUT}"
+case ${MEM_RC} in
+    0) ok "MEMORY.md within load limits" ;;
+    2) warn "MEMORY.md near its load limit or has over-long lines"
+       fix "Move dormant entries to INDEX_DORMANT.md; keep hooks one short line" ;;
+    *) fail "MEMORY.md past its load limit — the tail of the index is not loaded"
+       fix "Move dormant entries to INDEX_DORMANT.md (see #771)" ;;
+esac
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 

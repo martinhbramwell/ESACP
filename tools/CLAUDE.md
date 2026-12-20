@@ -382,3 +382,12 @@ failure. Dependency-free.
 - **Canonical pre-commit hook** (`.git/hooks/` is untracked — reproduce on each
   controller): a bash hook that runs `tools/pre_commit_size_check.py` **then**
   `tools/pre_commit_exec_check.py`, both under `set -e`.
+
+## memory_index_lint.py — Memory-index load-limit gate (#772)
+
+`./tools/memory_index_lint.py [path]` — checks the auto-loaded `MEMORY.md` (resolved like
+`platforms/kvm/session_start.py`) against the loader's cut-offs: 200 lines / ~24.4 KB.
+Exit 1 = past a limit (the tail is silently not loaded), 2 = within the margin (180 lines /
+22 000 bytes) or a line over 200 chars, 0 = fine. Surfaced by `sync_check.sh` §21. Remedy:
+move dormant entries to `INDEX_DORMANT.md` in the memory repo (#771). Tests in
+`tools/test_memory_index_lint.py`.
