@@ -289,6 +289,8 @@ each one's live ESACP tracker state, and flags any that is CLOSED yet left
 the latest `internal_docs/SessionLogs/*-next-agenda.md`. Exit 1 if any flagged
 — run it at session close before committing the next agenda. Guards the root
 cause of #483/#541 staleness: hand-copied status that re-reads as a to-do.
+`-h/--help` prints usage and exits 0; the optional `path` is parsed through the
+shared `tools/lint_args.py` front (#756).
 
 - **ESACP-repo-scoped by design.** `REF_RE`'s lookbehind skips letter-prefixed
   refs, so cross-repo refs MUST be written with their prefix (`LSKB#16`), never
@@ -306,6 +308,8 @@ substrate against **live** state at pickup, the session-start counterpart of
 `agenda_lint` (which runs at close). Root cause: S116 accepted an S115 plan
 asserting "branch off the umbrella" / "register dev15_01" — already done on
 main by pickup. A plan reads true-now but is only true-when-written.
+`-h/--help` prints usage and exits 0; the optional `agenda-path` is parsed
+through the shared `tools/lint_args.py` front (#756).
 
 The agenda declares a machine-checkable block (an HTML comment, invisible in
 rendered markdown), authored at session close alongside the carry-forward:
@@ -337,12 +341,13 @@ pickup session's `sync_check` catches drift before any branch op.
 
 ## deflection_lint.py — Anti-deflection seed tripwire (#675)
 
-`./tools/deflection_lint.py <file>` (or pipe via stdin) — flags **agentless,
+`./tools/deflection_lint.py [path]` (or pipe via stdin) — flags **agentless,
 passive-causal framing of sole-actor state** in self-report text (commit
 messages, session minutes, PR bodies). Root cause: S116 laundered the parent's
 own agency into blameless grammar ("the plan didn't foresee", "nobody
 reconciled", "bit-rot") — corroding the trust channel that is the platform's
-core promise.
+core promise. `-h/--help` prints usage and exits 0; the optional `path` is
+parsed through the shared `tools/lint_args.py` front (#756).
 
 The **reliable** guardrail is independent judgment — `esacp-qa` per qa-contract
 §9.6 examines commit message / PR body / deliberation on every T1/T2 verdict.

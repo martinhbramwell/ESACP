@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools.lint_args import parse_path  # noqa: E402
 from tools.plan_base import check_base, repo_root  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -64,7 +65,13 @@ def _latest_agenda():
 
 
 def main():
-    path = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else _latest_agenda()
+    parsed = parse_path(
+        prog="plan_lint.py",
+        description="Verify a plan/agenda's declared substrate against live state (#674).",
+        path_help="next-agenda markdown file (default: latest in internal_docs/SessionLogs)",
+        argv=sys.argv[1:],
+    )
+    path = parsed.resolve() if parsed else _latest_agenda()
     root = repo_root(path)
     if root is None:
         print(f"  ❌ {path} is not in a git repo — cannot check its base")

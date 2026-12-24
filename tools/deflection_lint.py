@@ -21,6 +21,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.lint_args import parse_path  # noqa: E402
+
 # High-signal agentless / passive-causal phrases. Each almost always launders a
 # sole-actor action into a blameless cause in a self-report context. Grown from
 # esacp-qa findings — keep entries specific to hold precision.
@@ -50,10 +54,13 @@ def flag_lines(text):
 
 
 def main():
-    if len(sys.argv) > 1:
-        text = Path(sys.argv[1]).read_text()
-    else:
-        text = sys.stdin.read()
+    path = parse_path(
+        prog="deflection_lint.py",
+        description="Flag agentless, passive-causal framing in self-report text (#675).",
+        path_help="text file to scan (default: read stdin)",
+        argv=sys.argv[1:],
+    )
+    text = path.read_text() if path else sys.stdin.read()
     hits = flag_lines(text)
     for lineno, phrase, line in hits:
         print(f"  ⚠️  L{lineno}: agentless framing '{phrase}' — name the actor + the action")
