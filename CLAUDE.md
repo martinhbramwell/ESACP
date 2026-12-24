@@ -211,6 +211,17 @@ Covers `esacp.py`, `generate_inventory.py`, `host_identity.py`, pipeline
 scripts, and every other shebanged Python file. Rationale + recurrence
 history: `feedback_invoke_as_executable.md` in project memory (#188).
 
+## Names that explain themselves (#776)
+
+Files, directories, commands, services and database users get **long self-explanatory names** that a newcomer can read without the project's history: `standby_server_tools/replication_repair/`, not `senh-tools/repl_repair/`.
+
+- **Host nicknames are disposable labels** (`senh` = Stg.ErpNext.Host, `erpls`, `enano`, `iriblu`). Name things by role (production, standby, backups server, test site). A nickname belongs only in `hosts_map.yml`, inventories and host-specific config, never as the only name of a path or identifier that outlives the host.
+- **Short forms are for typing only:** aliases (BA commands, `.bash_aliases`) and symlinks created at install time on the servers or the controller (as `install.sh` links `/usr/local/sbin/<command>`). The long name stays the primary one.
+- **No symlinks committed to a repo** as the short form: repos are also checked out on the Windows machine (CloDex), where git symlinks become plain text files unless Developer Mode and `core.symlinks` are set.
+- **Renaming:** `git mv` in a commit of its own, then fix every reference (grep, hooks, hardcoded file lists, inventories, installed copies). Where operators or scripts call the old installed path, leave a symlink from it until the next certification.
+- **Apply when creating; rename existing short names deliberately**, as planned work (a tracked review), not one at a time while doing something else.
+- Each file opens with a comment that says in plain words what it is for and why it exists.
+
 ## Function and script size limits
 
 Any function or standalone script over **50 lines** needs decomposition. This is a gradient, not a cliff:
