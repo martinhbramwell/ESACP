@@ -13,6 +13,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.lint_args import parse_path  # noqa: E402
+
 REPO = "martinhbramwell/ESACP"
 LOGS = Path(__file__).resolve().parent.parent / "internal_docs" / "SessionLogs"
 REF_RE = re.compile(r"(?<![A-Za-z_])#(\d+)")
@@ -51,7 +55,12 @@ def latest_agenda():
 
 
 def main():
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else latest_agenda()
+    path = parse_path(
+        prog="agenda_lint.py",
+        description="Flag bare CLOSED ESACP issue-refs in a next-agenda (#560).",
+        path_help="next-agenda markdown file (default: latest in internal_docs/SessionLogs)",
+        argv=sys.argv[1:],
+    ) or latest_agenda()
     text = path.read_text()
     states, failures = fetch_states({int(m.group(1)) for m in REF_RE.finditer(text)})
     if failures:
