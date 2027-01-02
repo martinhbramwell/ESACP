@@ -49,7 +49,7 @@ Start: `uvicorn tools.api:app --port 8088 --reload` from project root. Will move
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/hosts` | KVM hosts + IP suggestions + default hypervisor; includes `vm_role`, `vm_state`, `erp_user`, `erp_url`, `hypervisor` |
+| GET | `/api/hosts` | Rented servers, view only (#783; `view_only`, `problem`), then KVM hosts unless the hypervisor is paused + IP suggestions + default hypervisor; includes `vm_role`, `vm_state`, `erp_user`, `erp_url`, `hypervisor` |
 | POST | `/api/hosts/add` | Append to `hosts_map.yml`, regen inventory; accepts `zone`, `vm_role` |
 | POST | `/api/provision/erpnext` | Template-based deploy via `macro/provision.py`: stages 1–9 + final snapshot |
 | POST | `/api/provision/erpnext-generic` | Generic deploy (no prod data) + wizard completion (record/replay/existing) |

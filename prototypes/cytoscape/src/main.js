@@ -2,73 +2,9 @@ import './style.css'
 import cytoscape from 'cytoscape'
 import { openPopup } from './popup.js'
 import { registry } from './registry.js'
+import { ICON_DEV, ICON_MASTER, ICON_SLAVE, ICON_TEMPLATE } from './icons.js'
+import { VIEW_ONLY_STYLE, viewOnlyElements, updateViewOnlyNode, renderViewOnly, showPageState } from './view_only.js'
 import { fetchHosts, fetchJobs, addHost, startProvisionErpnext, startProvisionErpnextGeneric, startDestroy, pollJob, fetchTemplateStatus, startBuildTemplate, deleteTemplate, startRefresh, startVm, stopVm, rebootVm, fetchWizardRecordings, fetchWizardBackups } from './api.js'
-
-// ── SVG icons ─────────────────────────────────────────────────────────────────
-// base64-encoded SVGs used as Cytoscape background-image per node type.
-
-function svgB64(svg) {
-  return 'data:image/svg+xml;base64,' + btoa(svg)
-}
-
-// Standard dev/spoke VM — small computer monitor
-// width/height MUST match the viewBox so Cytoscape's background-fit:contain uses
-// the correct aspect ratio. Without them the browser defaults to 300×150 intrinsic.
-const ICON_DEV = svgB64(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56" width="64" height="56">' +
-  '<rect x="4" y="6" width="56" height="38" rx="3" fill="#1a3a5a" stroke="#a0c4ff" stroke-width="2"/>' +
-  '<rect x="7" y="9" width="50" height="32" rx="2" fill="#0a1520"/>' +
-  '<rect x="22" y="44" width="20" height="5" fill="#2a4a6a"/>' +
-  '<rect x="16" y="49" width="32" height="3" rx="1" fill="#2a4a6a"/>' +
-  '</svg>'
-)
-
-// Master VM — rack server (3 rack units, more imposing)
-const ICON_MASTER = svgB64(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 60" width="64" height="60">' +
-  '<rect x="4" y="6"  width="56" height="13" rx="2" fill="#1a3a5a" stroke="#4fc3f7" stroke-width="2"/>' +
-  '<rect x="4" y="21" width="56" height="13" rx="2" fill="#1a3a5a" stroke="#4fc3f7" stroke-width="2"/>' +
-  '<rect x="4" y="36" width="56" height="13" rx="2" fill="#1a3a5a" stroke="#4fc3f7" stroke-width="2"/>' +
-  '<circle cx="14" cy="12" r="3.5" fill="#4fc3f7"/>' +
-  '<circle cx="14" cy="27" r="3.5" fill="#4fc3f7"/>' +
-  '<circle cx="14" cy="42" r="3.5" fill="#4fc3f7"/>' +
-  '<rect x="23" y="9"  width="30" height="7" rx="1" fill="#0a1520"/>' +
-  '<rect x="23" y="24" width="30" height="7" rx="1" fill="#0a1520"/>' +
-  '<rect x="23" y="39" width="30" height="7" rx="1" fill="#0a1520"/>' +
-  '<rect x="18" y="52" width="28" height="6" rx="1" fill="#1a3a5a" stroke="#4fc3f7" stroke-width="1"/>' +
-  '</svg>'
-)
-
-// Slave VM — stacked disk cylinders (replication storage)
-const ICON_SLAVE = svgB64(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 60" width="64" height="60">' +
-  '<ellipse cx="32" cy="13" rx="24" ry="7" fill="#163a2a" stroke="#66bb99" stroke-width="2"/>' +
-  '<rect x="8" y="13" width="48" height="11" fill="#163a2a"/>' +
-  '<line x1="8" y1="13" x2="8" y2="24" stroke="#66bb99" stroke-width="2"/>' +
-  '<line x1="56" y1="13" x2="56" y2="24" stroke="#66bb99" stroke-width="2"/>' +
-  '<ellipse cx="32" cy="24" rx="24" ry="7" fill="#0d2a1a" stroke="#66bb99" stroke-width="2"/>' +
-  '<rect x="8" y="24" width="48" height="11" fill="#163a2a"/>' +
-  '<line x1="8" y1="24" x2="8" y2="35" stroke="#66bb99" stroke-width="2"/>' +
-  '<line x1="56" y1="24" x2="56" y2="35" stroke="#66bb99" stroke-width="2"/>' +
-  '<ellipse cx="32" cy="35" rx="24" ry="7" fill="#0d2a1a" stroke="#66bb99" stroke-width="2"/>' +
-  '<rect x="8" y="35" width="48" height="11" fill="#163a2a"/>' +
-  '<line x1="8" y1="35" x2="8" y2="46" stroke="#66bb99" stroke-width="2"/>' +
-  '<line x1="56" y1="35" x2="56" y2="46" stroke="#66bb99" stroke-width="2"/>' +
-  '<ellipse cx="32" cy="46" rx="24" ry="7" fill="#0d2a1a" stroke="#66bb99" stroke-width="2"/>' +
-  '</svg>'
-)
-
-// Stockroom template tile — spec sheet icon
-const ICON_TEMPLATE = svgB64(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 50" width="60" height="50">' +
-  '<rect x="3" y="3" width="54" height="44" rx="3" fill="#0d1b2e" stroke="#556677" stroke-width="1.5"/>' +
-  '<rect x="3" y="3" width="54" height="15" rx="3" fill="#1a2535" stroke="#556677" stroke-width="1.5"/>' +
-  '<rect x="3" y="10" width="54" height="8" fill="#1a2535"/>' +
-  '<rect x="9" y="24" width="38" height="4" rx="1" fill="#2a3a4a"/>' +
-  '<rect x="9" y="32" width="28" height="4" rx="1" fill="#2a3a4a"/>' +
-  '<rect x="9" y="40" width="18" height="4" rx="1" fill="#1e2a38"/>' +
-  '</svg>'
-)
 
 // ── Zone + template data ──────────────────────────────────────────────────────
 
@@ -194,13 +130,7 @@ function countZoneRoles(cy, zoneId) {
   }
 }
 
-// ── Fallback topology (when API unreachable) ──────────────────────────────────
-
-const FALLBACK_HOSTS = [
-  { id: 'saconsole', hostname: 'saconsole', wg_role: 'hub',   wg_ip: '10.10.0.1', virbr0_ip: '192.168.122.10', backend: 'kvm', provisioned: true,  ansible_groups: ['kvm', 'development', 'lab'],            vm_role: 'dev:unspecified' },
-  { id: 'target1',   hostname: 'target1',   wg_role: 'spoke', wg_ip: '10.10.0.3', virbr0_ip: '192.168.122.11', backend: 'kvm', provisioned: true,  ansible_groups: ['kvm', 'targets', 'development', 'lab'], vm_role: 'dev:unspecified' },
-  { id: 'target2',   hostname: 'target2',   wg_role: 'spoke', wg_ip: '10.10.0.4', virbr0_ip: '192.168.122.12', backend: 'kvm', provisioned: true,  ansible_groups: ['kvm', 'targets', 'development', 'lab'], vm_role: 'dev:unspecified' },
-]
+// ── The operator's computer ───────────────────────────────────────────────────
 
 const CONTROLLER_HOST = {
   id: 'controller', hostname: 'controller', wg_role: 'controller',
@@ -211,7 +141,8 @@ const CONTROLLER_HOST = {
 // ── Graph data builder ────────────────────────────────────────────────────────
 
 function buildNodesEdges(apiHosts) {
-  const hosts    = apiHosts ?? FALLBACK_HOSTS
+  const rented   = viewOnlyElements((apiHosts ?? []).filter(h => h.view_only))   // view_only.js (#783)
+  const hosts    = (apiHosts ?? []).filter(h => !h.view_only)
   const hub      = hosts.find(h => h.wg_role === 'hub')
   const allHosts = [CONTROLLER_HOST, ...hosts]
 
@@ -278,7 +209,7 @@ function buildNodesEdges(apiHosts) {
     position: { x: a.x, y: a.y },
   }))
 
-  return { nodes: [...templateNodes, ...vmNodes, ...anchorNodes], edges }
+  return { nodes: [...templateNodes, ...vmNodes, ...rented.nodes, ...anchorNodes], edges: [...edges, ...rented.edges] }
 }
 
 // ── Cytoscape styles ──────────────────────────────────────────────────────────
@@ -336,7 +267,7 @@ const CY_STYLE = [
 
   // ── Icons by vm_role type (zone:type format) ──
   {
-    selector: 'node[vm_role = "dev:unspecified"]:not(.template-node)',
+    selector: 'node[vm_role $= ":unspecified"]',   // in any quadrant; template tiles have no vm_role
     style: { 'background-image': ICON_DEV, 'background-fit': 'contain' }
   },
   {
@@ -454,6 +385,7 @@ const CY_STYLE = [
       'text-rotation':      'autorotate',
     }
   },
+  ...VIEW_ONLY_STYLE,
   { selector: 'edge:selected', style: { 'line-color': '#ffcc00', 'color': '#ffcc00' } },
 ]
 
@@ -466,7 +398,7 @@ const apiStatusEl = document.getElementById('api-status')
 
 function setApiStatus(ok) {
   apiStatusEl.className = `api-status api-status--${ok ? 'ok' : 'error'}`
-  apiStatusEl.title     = ok ? 'API connected (localhost:8088)' : 'API unreachable — using fallback data'
+  apiStatusEl.title     = ok ? 'API connected (localhost:8088)' : 'API unreachable — no servers can be shown'
 }
 
 async function init() {
@@ -477,8 +409,10 @@ async function init() {
     hosts          = data.hosts
     apiSuggestions = data.suggestions
     setApiStatus(true)
-  } catch {
+    showPageState(data)
+  } catch (err) {
     setApiStatus(false)
+    showPageState({ problem: `the page's own backend does not answer (${err.message})` })
   }
 
   const { nodes, edges } = buildNodesEdges(hosts)
@@ -491,7 +425,7 @@ async function init() {
       name:      'preset',
       animate:   false,
       positions: node => {
-        const p = INITIAL_POSITIONS[node.id()]
+        const p = INITIAL_POSITIONS[node.id()] ?? (node.data('view_only') ? node.data('home') : null)
         return p ? { x: p.x, y: p.y } : undefined
       },
     },
@@ -531,11 +465,15 @@ async function _refreshVmState() {
   try {
     const data = await fetchHosts()
     const apiIds = new Set()
+    setApiStatus(true)
+    showPageState(data)
 
     for (const h of data.hosts) {
       const hostId = h.id ?? h.hostname
       apiIds.add(hostId)
       const node = cy.$(`#${hostId}`)
+
+      if (h.view_only) { updateViewOnlyNode(cy, h); continue }
 
       if (node.empty()) {
         // Host appeared in API but has no graph node — add it
@@ -610,8 +548,10 @@ async function _refreshVmState() {
     })
 
     _updatePromoteButton()
-  } catch {
-    // API unreachable — leave current state unchanged
+  } catch (err) {
+    // The last known picture stays, but the page says that it is old
+    setApiStatus(false)
+    showPageState({ problem: `no news: the page's own backend does not answer (${err.message})` })
   }
 }
 
@@ -657,7 +597,7 @@ function _repositionUnknownNodes() {
   if (!cy) return
   const fallbackCount = {}
   cy.nodes().not('.phantom').not('.template-node').forEach(node => {
-    if (INITIAL_POSITIONS[node.id()]) return
+    if (INITIAL_POSITIONS[node.id()] || node.data('view_only')) return
     const zoneId = node.data('zone_id') ?? 'zone-dev'
     if (!fallbackCount[zoneId]) fallbackCount[zoneId] = 0
     const idx = fallbackCount[zoneId]++
@@ -879,6 +819,8 @@ function renderInfoWithActions(data) {
 
   // A different job is running — don't overwrite its log
   if (activeJob) return
+
+  if (data.view_only) { renderViewOnly(infoPanel, data); return }
 
   renderInfo(data)
 
@@ -1453,14 +1395,15 @@ function attachHandlers() {
   // Edge click → info only
   cy.on('tap', 'edge', evt => {
     if (activeJob) return
-    renderInfo(evt.target.data())
+    if (evt.target.data('view_only')) renderViewOnly(infoPanel, evt.target.data())
+    else renderInfo(evt.target.data())
   })
 
   // Canvas tap → hint
   cy.on('tap', evt => {
     if (evt.target === cy) {
       if (activeJob) return
-      hint('Click a node or edge to inspect it. Click an ERPNext template tile to add a VM.')
+      hint('Click a server or an arrow to read about it.')
     }
   })
 
@@ -1494,7 +1437,7 @@ function attachHandlers() {
     } else if (dropZoneId && dropZoneId !== 'zone-console') {
       // Dropped in wrong zone — snap back immediately and show hint
       setTimeout(() => node.position(home), 50)
-      setStatus('Drag a template tile into the Development zone to deploy a new VM.')
+      hint('Drag a template tile into the Development zone to deploy a new VM.')
     } else {
       // Dropped in Console or outside — snap back
       setTimeout(() => node.position(home), 50)
@@ -1524,6 +1467,12 @@ function attachHandlers() {
       const prev = _preDragPos.get(node.id())
       if (prev) node.position(prev)
       _preDragPos.delete(node.id())
+    }
+
+    // Rented servers may be moved for a better view, but never to another quadrant
+    if (node.data('view_only')) {
+      if (newZoneId !== oldZoneId) { hint('The rented servers are shown only; they cannot be moved to another quadrant.'); snapBack() }
+      return
     }
 
     // Hub and controller are locked — cannot be dragged (kept as safety guard)

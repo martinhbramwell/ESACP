@@ -1022,3 +1022,11 @@ pre.job-log {
   color: #a0c4ff;
   white-space: nowrap;
 }
+
+/* ── The rented servers, view only (#783) ─────────────────────────────────── */
+#page-state { margin: 0; padding: 6px 16px; font-size: 13px; color: #b8c7d9; background: #14233a; }
+#page-state.problem { color: #ffd9a0; background: #4a2c10; }
+#page-state.hidden { display: none; }
+body.view-only #btn-promote,
+body.view-only #ctx-menu,
+body.view-only #stockroom-panel { display: none; }

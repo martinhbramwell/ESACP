@@ -13,6 +13,7 @@
         <span id="api-status" class="api-status api-status--unknown" title="API status">API</span>
         <button id="btn-promote" disabled title="Promote Staging → Production — initiates DNS flip via Cloudflare. Requires 1 Master + 1 Slave in Staging and Telegram approval from 2 administrators.">Promote →</button>
       </header>
+      <p id="page-state" class="hidden" role="status"></p>
       <div id="cy">
         <!-- Zone boundary overlays — pure HTML/CSS, no Cytoscape compound nodes -->
         <div id="zone-overlay">
@@ -36,7 +37,7 @@
       </div>
       <div id="resize-handle"><span class="grip"></span></div>
       <div id="info-panel">
-        <p class="hint">Click a node or edge to inspect it. Drag the ERPNext tile into a zone to deploy a VM from template.</p>
+        <p class="hint">Click a server or an arrow to read about it.</p>
       </div>
     </div>
 
