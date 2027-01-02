@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 
 from tools.bespoke_root import BESPOKE_ROOT
-from tools.pipeline.orchestration import rented_servers
+from tools.pipeline.orchestration import monitoring_server_answers, rented_servers
 
 SERVERS_FILE = BESPOKE_ROOT / "LogiSoluKnowBase" / "internal_docs" / "servers_drawing" / "control_plane_servers.yml"
 ASK_AGAIN_AFTER = 55   # seconds: the page asks every 30, the monitoring server is not asked more often than it has news
@@ -17,7 +17,7 @@ def _states(layout: dict) -> tuple[dict, str]:
     question = rented_servers.one_question(layout["servers"])
     if _last["question"] != question or time.monotonic() - _last["asked"] > ASK_AGAIN_AFTER:
         try:
-            states, problem = rented_servers.ask_monitor(layout["monitor_ssh_alias"], question), ""
+            states, problem = monitoring_server_answers.ask_monitor(layout["monitor_ssh_alias"], question), ""
         except RuntimeError as error:
             states, problem = {}, str(error)   # shown on the page; every state becomes "unknown"
         _last.update(asked=time.monotonic(), question=question, states=states, problem=problem)

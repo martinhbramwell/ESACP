@@ -99,4 +99,5 @@ test('a new state arrives by itself; a silent backend is said, not hidden', asyn
   reply.down = true
   await page.clock.runFor(31_000)
   await expect(page.locator('#page-state')).toContainText('no news')
+  expect(await label(page, 'watcher')).toContain('[no reading]')   // it was up
 })

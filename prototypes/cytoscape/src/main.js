@@ -3,7 +3,7 @@ import cytoscape from 'cytoscape'
 import { openPopup } from './popup.js'
 import { registry } from './registry.js'
 import { ICON_DEV, ICON_MASTER, ICON_SLAVE, ICON_TEMPLATE } from './icons.js'
-import { VIEW_ONLY_STYLE, viewOnlyElements, updateViewOnlyNode, renderViewOnly, showPageState } from './view_only.js'
+import { VIEW_ONLY_STYLE, viewOnlyElements, updateViewOnlyNode, forgetStates, renderViewOnly, showPageState } from './view_only.js'
 import { fetchHosts, fetchJobs, addHost, startProvisionErpnext, startProvisionErpnextGeneric, startDestroy, pollJob, fetchTemplateStatus, startBuildTemplate, deleteTemplate, startRefresh, startVm, stopVm, rebootVm, fetchWizardRecordings, fetchWizardBackups } from './api.js'
 
 // ── Zone + template data ──────────────────────────────────────────────────────
@@ -549,8 +549,9 @@ async function _refreshVmState() {
 
     _updatePromoteButton()
   } catch (err) {
-    // The last known picture stays, but the page says that it is old
+    // The servers stay, but nobody knows any more whether they are up
     setApiStatus(false)
+    forgetStates(cy)
     showPageState({ problem: `no news: the page's own backend does not answer (${err.message})` })
   }
 }

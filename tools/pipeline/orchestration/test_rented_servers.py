@@ -11,6 +11,7 @@ from types import SimpleNamespace
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
+from tools.pipeline.orchestration import monitoring_server_answers as answers  # noqa: E402
 from tools.pipeline.orchestration import rented_servers as rs  # noqa: E402
 from tools.pipeline.orchestration.paused_lab import is_paused, refusal  # noqa: E402
 
@@ -40,7 +41,7 @@ def _error(call, kind):
 
 def _ssh(monkeypatch, **answer):
     given = {"returncode": 0, "stdout": "", "stderr": "", **answer}
-    monkeypatch.setattr(rs.subprocess, "run", lambda *a, **k: SimpleNamespace(**given))
+    monkeypatch.setattr(answers.subprocess, "run", lambda *a, **k: SimpleNamespace(**given))
 
 
 def test_file_is_read_and_mistakes_are_named(tmp_path):
@@ -60,19 +61,22 @@ def test_one_question_asks_only_for_watched_servers(tmp_path):
 def test_states_from_the_answer(monkeypatch):
     result = [{"metric": {"server": "one"}, "value": [1, "1"]}, {"metric": {"server": "two"}, "value": [1, "0"]}]
     _ssh(monkeypatch, stdout=json.dumps({"status": "success", "data": {"result": result}}))
-    assert rs.ask_monitor("watcher", "q") == {"one": "up", "two": "down"}
+    assert answers.ask_monitor("watcher", "q") == {"one": "up", "two": "down"}
+    result.append({"metric": {"server": "two"}, "value": [1, "1"]})
+    _ssh(monkeypatch, stdout=json.dumps({"status": "success", "data": {"result": result}}))
+    assert answers.ask_monitor("watcher", "q")["two"] == "down"
 
 
 def test_no_answer_is_an_error_with_its_reason(monkeypatch):
     for answer, said in (({"returncode": 255, "stderr": "refused"}, "refused"), ({"stdout": "<html>"}, "not readable"),
                          ({"stdout": '{"status":"error","error":"bad query"}'}, "bad query")):
         _ssh(monkeypatch, **answer)
-        assert said in _error(lambda: rs.ask_monitor("watcher", "q"), RuntimeError)
+        assert said in _error(lambda: answers.ask_monitor("watcher", "q"), RuntimeError)
 
     def too_slow(*_a, **_k):
-        raise subprocess.TimeoutExpired("ssh", 20)
-    monkeypatch.setattr(rs.subprocess, "run", too_slow)
-    assert "20 seconds" in _error(lambda: rs.ask_monitor("watcher", "q"), RuntimeError)
+        raise subprocess.TimeoutExpired("ssh", 10)
+    monkeypatch.setattr(answers.subprocess, "run", too_slow)
+    assert "10 seconds" in _error(lambda: answers.ask_monitor("watcher", "q"), RuntimeError)
 
 
 def test_rows_never_claim_up_without_a_reading(tmp_path):

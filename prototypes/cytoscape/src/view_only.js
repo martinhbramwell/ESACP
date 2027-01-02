@@ -13,8 +13,10 @@ const STATES = {
 
 const HOME_OF_ZONE = { console: 'zone-console', development: 'zone-dev', staging: 'zone-staging', production: 'zone-production' }
 
+const labelOf = h => [h.name, h.line, STATES[h.state].label].filter(Boolean).join('\n')
+
 function nodeData(h) {
-  const label = [h.name, h.line, STATES[h.state].label].filter(Boolean).join('\n')
+  const label = labelOf(h)
   return { id: h.id, label, name: h.name, line: h.line, kind: h.kind ?? 'server', rented_role: h.vm_role, state: h.state,
            address: h.address, about: h.about, home: { x: h.x, y: h.y }, zone_id: HOME_OF_ZONE[h.zone],
            view_only: true, provisioned: true }   // provisioned: keeps the lab's "unprovisioned" look away
@@ -44,6 +46,14 @@ export function updateViewOnlyNode(cy, h) {
   edgeElements(h)
     .filter(e => cy.getElementById(e.data.id).empty() && cy.getElementById(e.data.target).nonempty())
     .forEach(e => cy.add(e))
+}
+
+// Without news an old "up" must not stay on the page.
+export function forgetStates(cy) {
+  cy.nodes('.view-only').filter(n => ['up', 'down'].includes(n.data('state'))).forEach(n => {
+    n.data('state', 'unknown')
+    n.data('label', labelOf(n.data()))
+  })
 }
 
 // The line above the picture: what is wrong, or that this page only shows.

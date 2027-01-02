@@ -7,7 +7,7 @@ Run: `uvicorn tools.api:app --port 8088 --reload` (project root) + `bash doCytos
 `GET /api/hosts` puts the tenant's rented servers first, as rows with `view_only: true`. They come from `LogiSoluKnowBase/internal_docs/servers_drawing/control_plane_servers.yml` (private repo: **no name or address of theirs in this one**), and their state from the tenant's monitoring server over SSH, asked at most once in 55 seconds (`tools/pipeline/orchestration/rented_servers.py`). No reading is "unknown", never "up".
 
 - `src/view_only.js` draws and explains them; no action button. `src/icons.js` holds the pictures.
-- While `hypervisor_paused: true` is in `hosts_map.yml`, the lab's VMs are left out and the API refuses everything but `GET /api/hosts` and `/api/jobs` with 409 (`tools/api/access.py`, `tools/pipeline/orchestration/paused_lab.py`).
+- While `hypervisor_paused: true` is in `hosts_map.yml`, the lab's VMs are left out and the API refuses everything but `GET /api/hosts` and `/api/jobs` with 409 (`tools/api_access.py`, `tools/pipeline/orchestration/paused_lab.py`).
 - API and page answer on this computer only: there is no sign-in yet (#65).
 - Test, needs only the page: `npx playwright test rented-servers-view-only --workers=5`.
 - Cytoscape has no `:not()`: the older style rules that use it are ignored with a console warning.
