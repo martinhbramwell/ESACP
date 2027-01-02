@@ -23,7 +23,8 @@ async function post(path, body) {
 
 // Returns { hosts: [...], suggestions: { wg_ip, virbr0_ip } }
 export async function fetchHosts() {
-  const res = await fetch('/api/hosts', { signal: signal() })
+  // The backend asks the monitoring server (up to 10 s) and the lab's hypervisor (up to 15 s) first
+  const res = await fetch('/api/hosts', { signal: AbortSignal.timeout(28_000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }

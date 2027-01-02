@@ -9,9 +9,9 @@ Start (from project root):
 """
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from tools.api.access import limit_access
 from tools.api.routes import (
     destroy, health, hosts, jobs_api, power, promote, provision,
     template, wizard,
@@ -24,13 +24,7 @@ from tools.pipeline.orchestration.host_registration import (
 )
 
 app = FastAPI(title="ESACP Control Plane API")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+limit_access(app)
 
 
 @app.exception_handler(HostRegistrationError)
